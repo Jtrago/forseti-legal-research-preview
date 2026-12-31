@@ -6,6 +6,8 @@
 > verification engine are kept in a private repository. Every case, citation
 > and quote in this repo is invented for demonstration.
 
+![Terminal capture of forseti-preview on fictional sample data: a research query returns a VERIFIED sample case, verify confirms a recorded quote, and verify rejects a quote that is not in the sample with exit code 2](docs/images/research-and-verify.png)
+
 Forseti is a command-line research assistant for people preparing their own
 court filings without a lawyer. Its central rule is simple: **only material that
 has been checked against the source opinion text is marked citable.** Anything
@@ -13,6 +15,12 @@ that cannot be confirmed is flagged for a human to review, never silently
 passed through.
 
 It is a research aid, not a lawyer, and nothing it prints is legal advice.
+
+> **Verification disclaimer.** Every result in this preview, including `verify`,
+> is a replay of **fictional sample data**. A `VERIFIED` status here does not
+> confirm that a real case or quote exists. Nothing this tool prints is legal
+> advice, and **a human must review every citation and quote** against the
+> original source before relying on it.
 
 ## Why it exists
 
@@ -22,7 +30,7 @@ rather than a best effort:
 
 | Status | Meaning | Citable? |
 |---|---|---|
-| `VERIFIED` | Citation resolved to a real opinion and every quoted passage was found in its text | Yes |
+| `VERIFIED` | Citation resolved and every quoted passage was found in the opinion text. If no quotes were given, this only means the citation resolved | Yes |
 | `FUZZY` | A close but not exact match was found | No — check by hand |
 | `NOT_FOUND` | The quoted passage was not found | No |
 | `PARTIAL` | Citation resolved, but only some quotes verified | No |
@@ -45,7 +53,9 @@ for the module layout.
 
 ## What this preview includes
 
-- The CLI (`research`, `verify`, `courts`) with the same flags and exit codes
+- The CLI (`research`, `verify`, `courts`) with the same main commands and exit codes
+  (the preview adds optional `--save`/`--out` report saving and leaves out the full
+  version's `--after` date filter)
 - The data model and status roll-up rules (`models.py`)
 - Terminal and Markdown report rendering (`report.py`)
 - A `SourceClient` interface plus an offline client backed by fictional sample data

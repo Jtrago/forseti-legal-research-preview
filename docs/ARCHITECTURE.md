@@ -6,7 +6,7 @@
 
 | Module | Full version | This preview |
 |---|---|---|
-| `cli.py` | Argument parsing, exit codes, report saving | Same interface |
+| `cli.py` | Argument parsing, exit codes, report saving | Same commands and exit codes; adds optional report saving (`--save`, `--out`), no `--after` date filter |
 | `config.py` | Jurisdiction map of real court IDs, token lookup | Fictional jurisdiction map, no token |
 | `models.py` | Citation, QuoteCheck, VerifiedAuthority, ResearchResult | Same shapes and status roll-up |
 | `sources.py` | Live case-law client with retries and rate limiting | `SourceClient` protocol + `SampleClient` over bundled fictional JSON |
