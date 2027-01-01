@@ -1,0 +1,63 @@
+{
+  "_note": "Fictional sample data for the preview edition. These cases, citations and quotes do not exist.",
+  "cases": [
+    {
+      "id": 1001,
+      "case_name": "Avery v. Northwind Supply Co.",
+      "cite": "12 Demo App. 345",
+      "court": "demo-appeals",
+      "date_filed": "2019-04-02",
+      "topics": [
+        "duty to mitigate damages",
+        "breach of contract",
+        "reasonable steps"
+      ],
+      "passages": [
+        "a party must take reasonable steps to limit its losses"
+      ],
+      "recorded_checks": {
+        "a party must take reasonable steps to limit its losses": "VERIFIED",
+        "damages are never recoverable": "NOT_FOUND",
+        "a party should take reasonable steps to limit losses": "FUZZY"
+      }
+    },
+    {
+      "id": 1002,
+      "case_name": "In re Estate of Marlowe",
+      "cite": "48 Demo 210",
+      "court": "demo-supreme",
+      "date_filed": "2016-11-18",
+      "topics": [
+        "notice requirements",
+        "due process",
+        "service of process"
+      ],
+      "passages": [
+        "notice must be reasonably calculated to reach the interested party"
+      ],
+      "recorded_checks": {
+        "notice must be reasonably calculated to reach the interested party": "VERIFIED"
+      }
+    },
+    {
+      "id": 1003,
+      "case_name": "Bellamy v. City of Riverton",
+      "cite": "7 Demo Fed. 88",
+      "court": "demo-district",
+      "date_filed": "2021-06-30",
+      "topics": [
+        "damages",
+        "landlord tenant",
+        "habitability"
+      ],
+      "passages": [
+        "the tenant gave written notice of the defect",
+        "rent abatement is the exclusive remedy"
+      ],
+      "recorded_checks": {
+        "the tenant gave written notice of the defect": "VERIFIED",
+        "rent abatement is the exclusive remedy": "FUZZY"
+      }
+    }
+  ]
+}

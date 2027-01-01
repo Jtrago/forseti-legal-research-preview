@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forseti preview — citation-checked research demo</title>
+<meta name="description" content="In-browser demo of Forseti's verification gate on fictional sample data: only passages checked against the source are marked citable.">
+<style>
+  :root { --bg:#0f1419; --panel:#161d26; --line:#263241; --text:#e6edf3; --muted:#8b9bb0; --accent:#5aa9ff;
+          --ok:#2ea043; --warn:#d29922; --bad:#f85149; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:880px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:18px; margin:0 0 12px; }
+  .sub { color:var(--muted); margin:0 0 18px; }
+  .notice { border:1px solid var(--warn); background:#2a2110; color:#f0d9a6; padding:10px 14px; border-radius:8px; font-size:14px; margin-bottom:20px; }
+  .tabs { display:flex; gap:6px; margin-bottom:-1px; }
+  .tab { background:none; border:1px solid transparent; color:var(--muted); padding:8px 14px; border-radius:8px 8px 0 0; cursor:pointer; font:inherit; }
+  .tab[aria-selected="true"] { background:var(--panel); border-color:var(--line); border-bottom-color:var(--panel); color:var(--text); }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:0 8px 8px 8px; padding:18px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  input, select, textarea { width:100%; background:#0b1016; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:9px 10px; font:inherit; }
+  textarea { min-height:80px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; }
+  .row { display:grid; grid-template-columns:2fr 1fr; gap:12px; }
+  button.go { margin-top:14px; background:var(--accent); color:#04121f; border:0; border-radius:6px; padding:9px 16px; font-weight:600; cursor:pointer; font:inherit; }
+  .chips { margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { background:#0b1016; border:1px solid var(--line); color:var(--muted); border-radius:999px; padding:3px 10px; font-size:12px; cursor:pointer; }
+  .out { margin-top:18px; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:10px; background:#111821; }
+  .card h3 { margin:0; font-size:16px; } .meta { color:var(--muted); font-size:13px; }
+  .badge { display:inline-block; font-size:12px; font-weight:700; padding:2px 8px; border-radius:4px; margin-right:6px; }
+  .VERIFIED { background:#12361d; color:#7ee2a0; } .FUZZY, .PARTIAL { background:#3a2c0c; color:#f2cc60; }
+  .NOT_FOUND, .FAILED { background:#3d1214; color:#ff9a94; }
+  ul.q { margin:8px 0 0; padding-left:18px; } ul.q li { margin:3px 0; }
+  .cit { font-size:13px; margin-top:8px; } .empty { color:var(--muted); }
+  code { background:#0b1016; padding:1px 5px; border-radius:4px; }
+  footer { color:var(--muted); font-size:13px; margin-top:28px; }
+  a { color:var(--accent); }
+  @media (max-width:600px) { .row { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Forseti preview</h1>
+  <p class="sub">Citation-checked legal research: only material checked against the source text is marked citable. This page runs the preview's search, verification replay and status rules in your browser.</p>
+  <div class="notice"><strong>Fictional data.</strong> Every case, citation and quote here is invented. A <code>VERIFIED</code> status replays recorded sample data and does not confirm that any real case or quote exists. This is not legal advice.</div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-research" aria-selected="true" aria-controls="p-research">Research</button>
+    <button class="tab" role="tab" id="t-verify" aria-selected="false" aria-controls="p-verify">Verify a quote</button>
+  </div>
+
+  <section class="panel" id="p-research" role="tabpanel" aria-labelledby="t-research">
+    <h2>Research</h2>
+    <div class="row">
+      <div><label for="q">Question</label><input id="q" value="duty to mitigate damages after breach of contract"></div>
+      <div><label for="j">Jurisdiction</label><select id="j"></select></div>
+    </div>
+    <div class="chips" id="examples"></div>
+    <button class="go" id="run">Search and verify</button>
+    <div class="out" id="research-out" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" id="p-verify" role="tabpanel" aria-labelledby="t-verify" hidden>
+    <h2>Verify a citation and quotes</h2>
+    <label for="cite">Citation</label><input id="cite" value="12 Demo App. 345">
+    <label for="quotes">Quotes, one per line</label>
+    <textarea id="quotes">a party must take reasonable steps to limit its losses
+a party should take reasonable steps to limit losses</textarea>
+    <button class="go" id="verify">Verify</button>
+    <div class="out" id="verify-out" aria-live="polite"></div>
+  </section>
+
+  <footer>
+    Source: <a href="https://github.com/Jtrago/forseti-legal-research-preview">github.com/Jtrago/forseti-legal-research-preview</a>.
+    The Python CLI gives the same statuses: <code>forseti-preview research</code> and <code>forseti-preview verify</code>.
+  </footer>
+</main>
+<script>
+const JURISDICTIONS = {
+  "demo-state": ["demo-supreme", "demo-appeals"],
+  "demo-federal": ["demo-district", "demo-circuit"],
+  "demo-all": ["demo-supreme", "demo-appeals", "demo-district", "demo-circuit"],
+};
+const EXAMPLES = [
+  ["duty to mitigate damages after breach of contract", "demo-state"],
+  ["notice requirements and due process", "demo-state"],
+  ["landlord tenant habitability damages", "demo-federal"],
+  ["damages", "demo-all"],
+];
+let CASES = [];
+
+// Same rules as models.py: only VERIFIED is citable.
+function rollup(resolved, checks) {
+  if (!resolved) return "FAILED";
+  if (!checks.length) return "VERIFIED";
+  const ok = checks.filter(c => c.status === "VERIFIED").length;
+  if (ok === checks.length) return "VERIFIED";
+  return ok ? "PARTIAL" : "FAILED";
+}
+// Same as gate.ReplayGate: recorded status for the passage, else NOT_FOUND.
+function check(c, quote) {
+  if (!c) return { quote, status: "NOT_FOUND" };
+  return { quote, status: (c.recorded_checks || {})[quote.trim()] || "NOT_FOUND" };
+}
+// Same as sources.SampleClient.search: keyword overlap on topics.
+function search(query, courts, limit = 8) {
+  const terms = new Set(query.toLowerCase().split(/\s+/).filter(t => t.length > 3));
+  const hits = [];
+  for (const c of CASES) {
+    if (!courts.includes(c.court)) continue;
+    const words = new Set(c.topics.join(" ").toLowerCase().split(/\s+/));
+    let score = 0; for (const t of terms) if (words.has(t)) score++;
+    if (score) hits.push([score, c]);
+  }
+  hits.sort((a, b) => b[0] - a[0] || a[1].case_name.localeCompare(b[1].case_name));
+  return hits.slice(0, limit).map(h => h[1]);
+}
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+function card(c, checks, rawCite) {
+  const status = rollup(!!c, checks);
+  const head = c ? `<h3>${esc(c.case_name)}</h3><div class="meta">${esc(c.cite)} · ${esc(c.court)} · filed ${esc(c.date_filed)}</div>`
+                 : `<h3>${esc(rawCite)}</h3><div class="meta">citation not found in the sample data</div>`;
+  const qs = checks.map(q => `<li><span class="badge ${q.status}">${q.status}</span>"${esc(q.quote)}"</li>`).join("");
+  return `<div class="card"><span class="badge ${status}">${status}</span>${head}${qs ? '<ul class="q">' + qs + '</ul>' : ''}
+    <div class="cit">${status === "VERIFIED" ? "Citable (in this fictional sample)." : "Not citable: a human must check this by hand."}</div></div>`;
+}
+function runResearch() {
+  const q = document.getElementById("q").value, j = document.getElementById("j").value;
+  const hits = search(q, JURISDICTIONS[j]);
+  const out = document.getElementById("research-out");
+  if (!hits.length) { out.innerHTML = '<p class="empty">No sample cases matched. Try one of the example questions.</p>'; return; }
+  const cards = hits.map(c => card(c, c.passages.map(p => check(c, p))));
+  const citable = hits.filter(c => rollup(true, c.passages.map(p => check(c, p))) === "VERIFIED").length;
+  out.innerHTML = `<p class="meta">${hits.length} authorit${hits.length === 1 ? "y" : "ies"} found, ${citable} citable.</p>` + cards.join("");
+}
+function runVerify() {
+  const cite = document.getElementById("cite").value.trim();
+  const quotes = document.getElementById("quotes").value.split("\n").map(s => s.trim()).filter(Boolean);
+  const c = CASES.find(x => x.cite.toLowerCase() === cite.toLowerCase()) || null;
+  const checks = quotes.map(q => check(c, q));
+  const status = rollup(!!c, checks);
+  document.getElementById("verify-out").innerHTML = card(c, checks, cite) +
+    `<p class="meta">CLI exit code for this result: <code>${status === "VERIFIED" ? 0 : 2}</code></p>`;
+}
+function selectTab(id) {
+  for (const t of ["research", "verify"]) {
+    document.getElementById("t-" + t).setAttribute("aria-selected", t === id);
+    document.getElementById("p-" + t).hidden = t !== id;
+  }
+}
+const sel = document.getElementById("j");
+for (const k of Object.keys(JURISDICTIONS)) sel.add(new Option(k, k));
+const ex = document.getElementById("examples");
+for (const [q, j] of EXAMPLES) {
+  const b = document.createElement("button"); b.className = "chip"; b.textContent = q;
+  b.onclick = () => { document.getElementById("q").value = q; sel.value = j; runResearch(); };
+  ex.appendChild(b);
+}
+document.getElementById("run").onclick = runResearch;
+document.getElementById("verify").onclick = runVerify;
+document.getElementById("t-research").onclick = () => selectTab("research");
+document.getElementById("t-verify").onclick = () => selectTab("verify");
+fetch("sample_cases.json").then(r => r.json()).then(d => { CASES = d.cases; runResearch(); });
+</script>
+</body>
+</html>
