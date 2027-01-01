@@ -6,6 +6,8 @@
 > verification engine are kept in a private repository. Every case, citation
 > and quote in this repo is invented for demonstration.
 
+**Live demo:** [jtrago.github.io/forseti-legal-research-preview](https://jtrago.github.io/forseti-legal-research-preview/) runs the search, verification replay and status rules in your browser on the same fictional sample data.
+
 ![Terminal capture of forseti-preview on fictional sample data: a research query returns a VERIFIED sample case, verify confirms a recorded quote, and verify rejects a quote that is not in the sample with exit code 2](docs/images/research-and-verify.png)
 
 Forseti is a command-line research assistant for people preparing their own
